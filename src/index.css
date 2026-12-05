@@ -1,0 +1,294 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-reading: 'Lora', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  h1, h2, h3, .font-serif-display {
+    font-family: var(--font-display);
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid #B68D40;
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-reading {
+  font-family: var(--font-reading);
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom, 0px));
+}
+
+/* Editorial Prose & Reading Comfort */
+.journal-prose {
+  font-family: var(--font-reading);
+  line-height: 1.85;
+  font-size: 1.0625rem;
+  color: #2C221E;
+}
+
+.dark .journal-prose {
+  color: #EAE2D7;
+}
+
+.journal-prose h1 {
+  font-family: var(--font-display);
+  font-size: 1.95rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.journal-prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.journal-prose h3 {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.journal-prose p {
+  margin-bottom: 1rem;
+}
+
+.journal-prose ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.journal-prose ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+.journal-prose blockquote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.28rem;
+  line-height: 1.65;
+  padding: 0.85rem 1.35rem;
+  margin: 1.25rem 0;
+  border-top: 1px solid rgba(182, 141, 64, 0.35);
+  border-bottom: 1px solid rgba(182, 141, 64, 0.35);
+  background: rgba(182, 141, 64, 0.05);
+}
+
+.journal-prose hr {
+  border: none;
+  border-top: 1px solid rgba(182, 141, 64, 0.38);
+  margin: 1.75rem 0;
+}
+
+.journal-prose img {
+  max-width: 100%;
+  border-radius: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.journal-prose mark {
+  background-color: rgba(212, 178, 110, 0.38);
+  color: inherit;
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.2rem;
+}
+
+/* TipTap Rich Text Editor Styles */
+.tiptap-editor .ProseMirror {
+  outline: none;
+  min-height: 320px;
+  line-height: 1.82;
+}
+
+.tiptap-editor[data-font='reading'] .ProseMirror {
+  font-family: var(--font-reading);
+}
+
+.tiptap-editor[data-font='display'] .ProseMirror {
+  font-family: var(--font-display);
+  letter-spacing: 0.005em;
+}
+
+.tiptap-editor[data-font='sans'] .ProseMirror {
+  font-family: var(--font-sans);
+}
+
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  content: attr(data-placeholder);
+  float: left;
+  color: #9A8D82;
+  pointer-events: none;
+  height: 0;
+}
+
+.dark .tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+  color: #7D7066;
+}
+
+.tiptap-editor .ProseMirror h1 {
+  font-family: var(--font-display);
+  font-size: 1.875rem;
+  font-weight: 600;
+  line-height: 1.25;
+  margin-top: 1.25rem;
+  margin-bottom: 0.6rem;
+}
+
+.tiptap-editor .ProseMirror h2 {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 600;
+  line-height: 1.3;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.tiptap-editor .ProseMirror h3 {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin-top: 0.85rem;
+  margin-bottom: 0.4rem;
+}
+
+.tiptap-editor .ProseMirror p {
+  margin-bottom: 0.85rem;
+}
+
+.tiptap-editor .ProseMirror ul {
+  list-style-type: disc;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tiptap-editor .ProseMirror ol {
+  list-style-type: decimal;
+  padding-left: 1.5rem;
+  margin-bottom: 0.85rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] {
+  list-style: none;
+  padding-left: 0.25rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li > label {
+  flex: 0 0 auto;
+  margin-top: 0.28rem;
+  user-select: none;
+}
+
+.tiptap-editor .ProseMirror ul[data-type="taskList"] li > label input[type="checkbox"] {
+  accent-color: #6D2932;
+  width: 1rem;
+  height: 1rem;
+  cursor: pointer;
+}
+
+.tiptap-editor .ProseMirror blockquote {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.25rem;
+  line-height: 1.65;
+  padding: 0.75rem 1.25rem;
+  margin: 1rem 0;
+  border-top: 1px solid rgba(182, 141, 64, 0.35);
+  border-bottom: 1px solid rgba(182, 141, 64, 0.35);
+  background: rgba(182, 141, 64, 0.05);
+}
+
+.tiptap-editor .ProseMirror hr {
+  border: none;
+  border-top: 1px solid rgba(182, 141, 64, 0.4);
+  margin: 1.5rem 0;
+}
+
+.tiptap-editor .ProseMirror a {
+  color: #6D2932;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.dark .tiptap-editor .ProseMirror a {
+  color: #D4B26E;
+}
+
+.tiptap-editor .ProseMirror img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  margin: 1rem 0;
+}
+
+.tiptap-editor .ProseMirror mark {
+  background-color: rgba(212, 178, 110, 0.38);
+  color: inherit;
+  padding: 0.05rem 0.25rem;
+  border-radius: 0.2rem;
+}
+
+/* Print optimization for printing individual journal entries */
+@media print {
+  aside, header, .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #1c1917 !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

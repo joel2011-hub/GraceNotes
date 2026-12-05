@@ -1,0 +1,388 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidStringArray(arr, maxItems, maxLen) {
+      return arr is list
+        && arr.size() <= maxItems
+        && (arr.size() == 0 || (arr[0] is string && arr[0].size() <= maxLen));
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'email', 'darkMode', 'passcodeHash',
+          'dailyGratitudeReminder', 'customCategories', 'customBackgrounds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'email', 'darkMode', 'passcodeHash',
+          'dailyGratitudeReminder', 'customCategories', 'customBackgrounds',
+          'createdAt', 'updatedAt'
+        ])
+        && data.uid == request.auth.uid
+        && data.uid == userId
+        && data.displayName is string && data.displayName.size() <= 120
+        && data.email is string && data.email.size() <= 200
+        && data.darkMode is bool
+        && data.passcodeHash is string && data.passcodeHash.size() <= 128
+        && data.dailyGratitudeReminder is string && data.dailyGratitudeReminder.size() <= 10
+        && isValidStringArray(data.customCategories, 30, 60)
+        && isValidStringArray(data.customBackgrounds, 10, 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPrayer(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'date', 'category', 'content', 'relatedVerses',
+          'personalThoughts', 'tags', 'isFavorite', 'isPrivate', 'templateId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'date', 'category', 'content', 'relatedVerses',
+          'personalThoughts', 'tags', 'isFavorite', 'isPrivate', 'templateId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidDateStr(data.date)
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.content is string && data.content.size() <= 200000
+        && isValidStringArray(data.relatedVerses, 20, 120)
+        && data.personalThoughts is string && data.personalThoughts.size() <= 50000
+        && isValidStringArray(data.tags, 15, 50)
+        && data.isFavorite is bool
+        && data.isPrivate is bool
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNotebook(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'description', 'color', 'coverId',
+          'templateId', 'isPinned', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'description', 'color', 'coverId',
+          'templateId', 'isPinned', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.description is string && data.description.size() <= 500
+        && data.color is string && data.color.size() <= 40
+        && data.coverId is string && data.coverId.size() <= 80
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.isPinned is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'notebookId', 'title', 'date', 'content', 'tags',
+          'isPinned', 'isFavorite', 'templateId', 'customBackground',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'notebookId', 'title', 'date', 'content', 'tags',
+          'isPinned', 'isFavorite', 'templateId', 'customBackground',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.notebookId is string && data.notebookId.size() <= 128
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidDateStr(data.date)
+        && data.content is string && data.content.size() <= 200000
+        && isValidStringArray(data.tags, 15, 50)
+        && data.isPinned is bool
+        && data.isFavorite is bool
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.customBackground is string && data.customBackground.size() <= 2000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidVerse(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'book', 'chapter', 'verse', 'scriptureText', 'translation',
+          'translationNotice', 'personalReflection', 'category', 'collectionName',
+          'tags', 'isFavorite', 'dateSaved', 'templateId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'book', 'chapter', 'verse', 'scriptureText', 'translation',
+          'translationNotice', 'personalReflection', 'category', 'collectionName',
+          'tags', 'isFavorite', 'dateSaved', 'templateId', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.book is string && data.book.size() >= 1 && data.book.size() <= 60
+        && data.chapter is int && data.chapter >= 1 && data.chapter <= 150
+        && data.verse is string && data.verse.size() >= 1 && data.verse.size() <= 30
+        && data.scriptureText is string && data.scriptureText.size() >= 1 && data.scriptureText.size() <= 10000
+        && data.translation is string && data.translation.size() >= 1 && data.translation.size() <= 40
+        && data.translationNotice is string && data.translationNotice.size() <= 300
+        && data.personalReflection is string && data.personalReflection.size() <= 50000
+        && data.category is string && data.category.size() <= 60
+        && data.collectionName is string && data.collectionName.size() <= 80
+        && isValidStringArray(data.tags, 15, 50)
+        && data.isFavorite is bool
+        && isValidDateStr(data.dateSaved)
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGratitude(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'date', 'entryText', 'reflection', 'tags',
+          'isFavorite', 'templateId', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'date', 'entryText', 'reflection', 'tags',
+          'isFavorite', 'templateId', 'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidDateStr(data.date)
+        && data.entryText is string && data.entryText.size() <= 100000
+        && data.reflection is string && data.reflection.size() <= 50000
+        && isValidStringArray(data.tags, 15, 50)
+        && data.isFavorite is bool
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReflection(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'title', 'date', 'category', 'notebookId', 'content',
+          'lessonsLearned', 'personalGoals', 'tags', 'isFavorite', 'templateId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'title', 'date', 'category', 'notebookId', 'content',
+          'lessonsLearned', 'personalGoals', 'tags', 'isFavorite', 'templateId',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && isValidDateStr(data.date)
+        && data.category is string && data.category.size() <= 60
+        && data.notebookId is string && data.notebookId.size() <= 128
+        && data.content is string && data.content.size() <= 200000
+        && data.lessonsLearned is string && data.lessonsLearned.size() <= 50000
+        && data.personalGoals is string && data.personalGoals.size() <= 50000
+        && isValidStringArray(data.tags, 15, 50)
+        && data.isFavorite is bool
+        && data.templateId is string && data.templateId.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAttachment(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'entryType', 'entryId', 'fileName', 'mimeType',
+          'sizeBytes', 'dataUrl', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'entryType', 'entryId', 'fileName', 'mimeType',
+          'sizeBytes', 'dataUrl', 'createdAt'
+        ])
+        && data.userId == request.auth.uid
+        && data.userId == userId
+        && data.entryType in ['prayer', 'note', 'gratitude', 'reflection', 'verse']
+        && isValidId(data.entryId)
+        && data.fileName is string && data.fileName.size() >= 1 && data.fileName.size() <= 200
+        && data.mimeType in ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+        && data.sizeBytes is int && data.sizeBytes > 0 && data.sizeBytes <= 750000
+        && data.dataUrl is string && data.dataUrl.size() <= 750000
+        && data.createdAt is timestamp;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+      allow create: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isOwner(userId) && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName', 'email', 'darkMode', 'passcodeHash',
+          'dailyGratitudeReminder', 'customCategories', 'customBackgrounds',
+          'updatedAt'
+        ]);
+      allow delete: if isVerified() && isOwner(userId) && isValidId(userId);
+
+      match /prayers/{prayerId} {
+        allow get: if isOwner(userId) && isValidId(prayerId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(prayerId)
+          && isValidPrayer(incoming(), userId)
+          && incoming().isPrivate == true
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(prayerId)
+          && isValidPrayer(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'date', 'category', 'content', 'relatedVerses',
+            'personalThoughts', 'tags', 'isFavorite', 'isPrivate',
+            'templateId', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(prayerId);
+      }
+
+      match /notebooks/{notebookId} {
+        allow get: if isOwner(userId) && isValidId(notebookId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(notebookId)
+          && isValidNotebook(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(notebookId)
+          && isValidNotebook(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'color', 'coverId',
+            'templateId', 'isPinned', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(notebookId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isOwner(userId) && isValidId(noteId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(noteId)
+          && isValidNote(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(noteId)
+          && isValidNote(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'notebookId', 'title', 'date', 'content', 'tags',
+            'isPinned', 'isFavorite', 'templateId', 'customBackground', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(noteId);
+      }
+
+      match /verses/{verseId} {
+        allow get: if isOwner(userId) && isValidId(verseId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(verseId)
+          && isValidVerse(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(verseId)
+          && isValidVerse(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'book', 'chapter', 'verse', 'scriptureText', 'translation',
+            'translationNotice', 'personalReflection', 'category',
+            'collectionName', 'tags', 'isFavorite', 'dateSaved',
+            'templateId', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(verseId);
+      }
+
+      match /gratitudes/{gratitudeId} {
+        allow get: if isOwner(userId) && isValidId(gratitudeId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(gratitudeId)
+          && isValidGratitude(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(gratitudeId)
+          && isValidGratitude(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'date', 'entryText', 'reflection', 'tags',
+            'isFavorite', 'templateId', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(gratitudeId);
+      }
+
+      match /reflections/{reflectionId} {
+        allow get: if isOwner(userId) && isValidId(reflectionId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(reflectionId)
+          && isValidReflection(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerified() && isOwner(userId) && isValidId(reflectionId)
+          && isValidReflection(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'date', 'category', 'notebookId', 'content',
+            'lessonsLearned', 'personalGoals', 'tags', 'isFavorite',
+            'templateId', 'updatedAt'
+          ]);
+        allow delete: if isVerified() && isOwner(userId) && isValidId(reflectionId);
+      }
+
+      match /attachments/{attachmentId} {
+        allow get: if isOwner(userId) && isValidId(attachmentId);
+        allow list: if isOwner(userId) && resource.data.userId == request.auth.uid;
+        allow create: if isVerified() && isOwner(userId) && isValidId(attachmentId)
+          && isValidAttachment(incoming(), userId)
+          && incoming().createdAt == request.time;
+        allow update: if false;
+        allow delete: if isVerified() && isOwner(userId) && isValidId(attachmentId);
+      }
+    }
+  }
+}

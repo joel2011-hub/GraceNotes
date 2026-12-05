@@ -1,0 +1,193 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and personal sanctuary preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "darkMode": { "type": "boolean" },
+        "passcodeHash": { "type": "string", "maxLength": 128 },
+        "dailyGratitudeReminder": { "type": "string", "maxLength": 10 },
+        "customCategories": { "type": "array", "description": "Up to 30 custom prayer categories" },
+        "customBackgrounds": { "type": "array", "description": "Up to 10 custom background image URLs" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "email", "darkMode", "passcodeHash", "dailyGratitudeReminder", "customCategories", "customBackgrounds", "createdAt", "updatedAt"]
+    },
+    "PrayerEntry": {
+      "title": "PrayerEntry",
+      "description": "Private personal prayer entry with scripture links, thoughts, tags, and template theme.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "content": { "type": "string", "maxLength": 200000 },
+        "relatedVerses": { "type": "array" },
+        "personalThoughts": { "type": "string", "maxLength": 50000 },
+        "tags": { "type": "array" },
+        "isFavorite": { "type": "boolean" },
+        "isPrivate": { "type": "boolean" },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "date", "category", "content", "relatedVerses", "personalThoughts", "tags", "isFavorite", "isPrivate", "templateId", "createdAt", "updatedAt"]
+    },
+    "Notebook": {
+      "title": "Notebook",
+      "description": "User-created spiritual notebook with customizable cover, color, and Christian template.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "description": { "type": "string", "maxLength": 500 },
+        "color": { "type": "string", "maxLength": 40 },
+        "coverId": { "type": "string", "maxLength": 80 },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "isPinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "description", "color", "coverId", "templateId", "isPinned", "createdAt", "updatedAt"]
+    },
+    "PersonalNote": {
+      "title": "PersonalNote",
+      "description": "Rich-text note stored in a notebook or standalone, supporting custom Christian themes and pinning.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "notebookId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "content": { "type": "string", "maxLength": 200000 },
+        "tags": { "type": "array" },
+        "isPinned": { "type": "boolean" },
+        "isFavorite": { "type": "boolean" },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "customBackground": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "notebookId", "title", "date", "content", "tags", "isPinned", "isFavorite", "templateId", "customBackground", "createdAt", "updatedAt"]
+    },
+    "BibleVerseEntry": {
+      "title": "BibleVerseEntry",
+      "description": "Saved scripture passage with translation attribution, personal reflection, and collection.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "book": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "chapter": { "type": "integer" },
+        "verse": { "type": "string", "minLength": 1, "maxLength": 30 },
+        "scriptureText": { "type": "string", "minLength": 1, "maxLength": 10000 },
+        "translation": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "translationNotice": { "type": "string", "maxLength": 300 },
+        "personalReflection": { "type": "string", "maxLength": 50000 },
+        "category": { "type": "string", "maxLength": 60 },
+        "collectionName": { "type": "string", "maxLength": 80 },
+        "tags": { "type": "array" },
+        "isFavorite": { "type": "boolean" },
+        "dateSaved": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "book", "chapter", "verse", "scriptureText", "translation", "translationNotice", "personalReflection", "category", "collectionName", "tags", "isFavorite", "dateSaved", "templateId", "createdAt", "updatedAt"]
+    },
+    "GratitudeEntry": {
+      "title": "GratitudeEntry",
+      "description": "Daily gratitude journal entry with optional reflection and date.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "entryText": { "type": "string", "maxLength": 100000 },
+        "reflection": { "type": "string", "maxLength": 50000 },
+        "tags": { "type": "array" },
+        "isFavorite": { "type": "boolean" },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "date", "entryText", "reflection", "tags", "isFavorite", "templateId", "createdAt", "updatedAt"]
+    },
+    "ReflectionEntry": {
+      "title": "ReflectionEntry",
+      "description": "Private personal reflection covering growth, lessons learned, and goals.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "category": { "type": "string", "maxLength": 60 },
+        "notebookId": { "type": "string", "maxLength": 128 },
+        "content": { "type": "string", "maxLength": 200000 },
+        "lessonsLearned": { "type": "string", "maxLength": 50000 },
+        "personalGoals": { "type": "string", "maxLength": 50000 },
+        "tags": { "type": "array" },
+        "isFavorite": { "type": "boolean" },
+        "templateId": { "type": "string", "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "date", "category", "notebookId", "content", "lessonsLearned", "personalGoals", "tags", "isFavorite", "templateId", "createdAt", "updatedAt"]
+    },
+    "AttachmentItem": {
+      "title": "AttachmentItem",
+      "description": "Private attachment metadata and inline preview payload bound to an entry.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "entryType": { "type": "string", "enum": ["prayer", "note", "gratitude", "reflection", "verse"] },
+        "entryId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fileName": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "mimeType": { "type": "string", "enum": ["image/jpeg", "image/png", "image/webp", "application/pdf"] },
+        "sizeBytes": { "type": "integer" },
+        "dataUrl": { "type": "string", "maxLength": 750000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "entryType", "entryId", "fileName", "mimeType", "sizeBytes", "dataUrl", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile and preferences."
+    },
+    "/users/{userId}/prayers/{prayerId}": {
+      "schema": { "$ref": "#/entities/PrayerEntry" },
+      "description": "Private personal prayer entries."
+    },
+    "/users/{userId}/notebooks/{notebookId}": {
+      "schema": { "$ref": "#/entities/Notebook" },
+      "description": "Private spiritual notebooks."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/PersonalNote" },
+      "description": "Private digital notes."
+    },
+    "/users/{userId}/verses/{verseId}": {
+      "schema": { "$ref": "#/entities/BibleVerseEntry" },
+      "description": "Saved Bible verses and reflections."
+    },
+    "/users/{userId}/gratitudes/{gratitudeId}": {
+      "schema": { "$ref": "#/entities/GratitudeEntry" },
+      "description": "Private gratitude journal entries."
+    },
+    "/users/{userId}/reflections/{reflectionId}": {
+      "schema": { "$ref": "#/entities/ReflectionEntry" },
+      "description": "Private personal reflection entries."
+    },
+    "/users/{userId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/AttachmentItem" },
+      "description": "Private image and PDF attachments."
+    }
+  }
+}
